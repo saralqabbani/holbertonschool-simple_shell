@@ -1,0 +1,39 @@
+.TH SIMPLE_SHELL 1
+.SH NAME
+hsh \- simple UNIX command-line interpreter
+.SH SYNOPSIS
+.B ./hsh
+.SH DESCRIPTION
+.B hsh
+is a simple shell written in C as part of the Holberton
+School curriculum.
+.PP
+The shell reads commands from standard input and executes
+programs in interactive and non-interactive modes.
+.SH INTERACTIVE MODE
+Run the shell directly from a terminal:
+.PP
+.nf
+./hsh
+.fi
+.SH NON-INTERACTIVE MODE
+Commands can be passed through standard input:
+.PP
+.nf
+echo "/bin/ls" | ./hsh
+.fi
+.SH ENVIRONMENT
+.TP
+.B PATH
+Contains directories used to locate executable programs.
+.SH EXIT STATUS
+The shell returns an exit status indicating the result
+of command execution.
+.SH SEE ALSO
+.BR sh (1),
+.BR execve (2),
+.BR fork (2),
+.BR wait (2),
+.BR getline (3)
+.SH AUTHORS
+See the AUTHORS file for the list of contributors.
