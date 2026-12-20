@@ -11,6 +11,7 @@
 
 extern char **environ;
 
-int execute_command(char *command, char *name, unsigned long line);
+int execute_command(char **args, char *name, unsigned long line);
+char **parse_command(char *buffer);
 
 #endif

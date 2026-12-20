@@ -9,9 +9,8 @@
  */
 int main(int argc, char **argv)
 {
-	char *buffer = NULL, *command;
+	char *buffer = NULL, **args;
 	size_t size = 0;
-	ssize_t length;
 	unsigned long line = 0;
 	int interactive, status = 0;
 
@@ -23,8 +22,7 @@ int main(int argc, char **argv)
 		if (interactive)
 			write(STDOUT_FILENO, "#cisfun$ ", 9);
 
-		length = getline(&buffer, &size, stdin);
-		if (length == -1)
+		if (getline(&buffer, &size, stdin) == -1)
 		{
 			if (interactive)
 				write(STDOUT_FILENO, "\n", 1);
@@ -32,11 +30,15 @@ int main(int argc, char **argv)
 		}
 
 		line++;
-		command = strtok(buffer, " \t\r\n");
-		if (command == NULL)
-			continue;
-
-		status = execute_command(command, argv[0], line);
+		args = parse_command(buffer);
+		if (args == NULL)
+		{
+			free(buffer);
+			return (1);
+		}
+		if (args[0] != NULL)
+			status = execute_command(args, argv[0], line);
+		free(args);
 	}
 
 	free(buffer);

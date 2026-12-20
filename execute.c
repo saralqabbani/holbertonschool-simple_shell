@@ -1,21 +1,40 @@
 #include "shell.h"
 
 /**
+ * execution_error - Report an execution error
+ * @command: Command that failed
+ * @name: Name of the shell
+ * @line: Current input line number
+ */
+static void execution_error(char *command, char *name,
+			    unsigned long line)
+{
+	int error = errno;
+
+	if (error == ENOENT || error == ENOTDIR)
+	{
+		fprintf(stderr, "%s: %lu: %s: not found\n",
+			name, line, command);
+		_exit(127);
+	}
+
+	fprintf(stderr, "%s: %lu: %s: %s\n",
+		name, line, command, strerror(error));
+	_exit(126);
+}
+
+/**
  * execute_command - Execute a command in a child process
- * @command: Command to execute
- * @name: Name used to invoke the shell
+ * @args: Command and its arguments
+ * @name: Name of the shell
  * @line: Current input line number
  *
  * Return: Exit status of the command
  */
-int execute_command(char *command, char *name, unsigned long line)
+int execute_command(char **args, char *name, unsigned long line)
 {
 	pid_t pid;
-	int status, error;
-	char *args[2];
-
-args[0] = command;
-args[1] = NULL;
+	int status;
 
 	pid = fork();
 	if (pid == -1)
@@ -26,17 +45,8 @@ args[1] = NULL;
 
 	if (pid == 0)
 	{
-		execve(command, args, environ);
-		error = errno;
-		if (error == ENOENT || error == ENOTDIR)
-		{
-			fprintf(stderr, "%s: %lu: %s: not found\n",
-				name, line, command);
-			_exit(127);
-		}
-		fprintf(stderr, "%s: %lu: %s: %s\n",
-			name, line, command, strerror(error));
-		_exit(126);
+		execve(args[0], args, environ);
+		execution_error(args[0], name, line);
 	}
 
 	while (waitpid(pid, &status, 0) == -1)
