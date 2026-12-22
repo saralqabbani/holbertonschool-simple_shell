@@ -36,6 +36,11 @@ int main(int argc, char **argv)
 			free(buffer);
 			return (1);
 		}
+		if (args[0] != NULL && strcmp(args[0], "exit") == 0)
+		{
+			free(args);
+			break;
+		}
 		if (args[0] != NULL)
 			status = execute_command(args, argv[0], line);
 		free(args);
