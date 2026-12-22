@@ -46,6 +46,15 @@ echo "/bin/ls" | ./hsh
 - `unsetenv VARIABLE`: remove an environment variable
 - `cd [DIRECTORY]`: change directory, `cd -` goes back
 
+- `alias [NAME[='VALUE'] ...]`: print or define aliases
+
+## Syntax
+
+- `;` separates commands, `&&` and `||` run the next one depending on
+  the status of the previous one
+- `$NAME`, `$?` (last exit status) and `$$` (process ID) are replaced
+- `'text'` and `"text"` keep blanks inside one argument
+
 Everything after a word starting with `#` is a comment.
 
 ## Project Goals

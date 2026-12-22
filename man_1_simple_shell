@@ -43,6 +43,25 @@ Remove an environment variable.
 .B cd \fR[\fIdirectory\fR]
 Change the current directory. Without argument, go to HOME.
 With \-, go back to the previous directory.
+.TP
+.B alias \fR[\fIname\fR[='\fIvalue\fR'] ...]
+Print or define aliases.
+.SH OPERATORS
+Commands can be separated by ;. After &&, a command runs only if the
+previous one succeeded. After ||, it runs only if the previous one failed.
+.SH VARIABLES
+.TP
+.B $\fIname\fR
+Value of an environment variable.
+.TP
+.B $?
+Exit status of the last command.
+.TP
+.B $$
+Process ID of the shell.
+.SH QUOTES
+Text between single or double quotes is one argument. Variables are not
+replaced between single quotes.
 .SH COMMENTS
 A word starting with # begins a comment that ends with the line.
 .SH ENVIRONMENT

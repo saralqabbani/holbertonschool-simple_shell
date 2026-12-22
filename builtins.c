@@ -123,6 +123,8 @@ int run_builtin(char **args, shell_t *shell)
 		return (unset_env(args, shell));
 	if (strings_equal(args[0], "cd"))
 		return (change_directory(args, shell));
+	if (strings_equal(args[0], "alias"))
+		return (alias_command(args, shell));
 
 	return (-1);
 }

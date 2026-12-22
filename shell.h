@@ -12,9 +12,45 @@
 #include <errno.h>
 
 #define BLANKS " \t\r\n"
+#define QUOTES "'\""
 #define READ_SIZE 1024
+#define WORDS_SIZE 128
 #define PATH_SIZE 4096
 #define EXIT_LIMIT 2147483647UL
+
+/**
+ * struct alias_s - Alias of a command
+ * @name: Name of the alias
+ * @value: Text that replaces the name
+ * @active: 1 while the alias is being replaced, 0 otherwise
+ * @next: Next alias of the list
+ */
+typedef struct alias_s
+{
+	char *name;
+	char *value;
+	int active;
+	struct alias_s *next;
+} alias_t;
+
+/**
+ * struct words_s - Words of a command while they are being built
+ * @text: Allocated text of the words, each one ended by '\0'
+ * @length: Number of characters used in the text
+ * @size: Number of characters allocated for the text
+ * @count: Number of words
+ * @open: 1 if the last word is not finished, 0 otherwise
+ * @failed: 1 if there is not enough memory, 0 otherwise
+ */
+typedef struct words_s
+{
+	char *text;
+	size_t length;
+	size_t size;
+	size_t count;
+	int open;
+	int failed;
+} words_t;
 
 /**
  * struct shell_s - State of the running shell
@@ -24,6 +60,7 @@
  * @interactive: 1 if a prompt must be printed, 0 otherwise
  * @status: Exit status of the last command
  * @done: 1 when the shell must stop, 0 otherwise
+ * @aliases: First alias of the list
  */
 typedef struct shell_s
 {
@@ -33,19 +70,26 @@ typedef struct shell_s
 	int interactive;
 	int status;
 	int done;
+	alias_t *aliases;
 } shell_t;
 
 extern char **environ;
 
-/* input.c, parser.c, execute.c and path.c */
+/* input.c, commands.c, parser.c, execute.c and path.c */
 char *read_line(int fd);
-char **parse_command(char *buffer);
+void run_line(char *text, shell_t *shell);
+char **parse_command(char *text, shell_t *shell);
 int execute_command(char **args, shell_t *shell);
 char *find_command(char *command);
 
 /* builtins.c and cd.c */
 int run_builtin(char **args, shell_t *shell);
 int change_directory(char **args, shell_t *shell);
+
+/* alias.c */
+alias_t *find_alias(alias_t *alias, char *name, size_t size);
+int alias_command(char **args, shell_t *shell);
+void free_aliases(alias_t *alias);
 
 /* strings.c */
 size_t string_length(char *string);

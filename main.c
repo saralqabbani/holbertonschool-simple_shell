@@ -28,28 +28,6 @@ static int open_input(int argc, char **argv, shell_t *shell)
 }
 
 /**
- * run_line - Parse and run one line of input
- * @buffer: Line of input
- * @shell: State of the shell
- */
-static void run_line(char *buffer, shell_t *shell)
-{
-	char **args = parse_command(buffer);
-
-	shell->line++;
-	if (args == NULL)
-	{
-		shell->status = 1;
-		shell->done = 1;
-		return;
-	}
-
-	if (args[0] != NULL)
-		shell->status = execute_command(args, shell);
-	free(args);
-}
-
-/**
  * main - Entry point of the simple shell
  * @argc: Number of command line arguments
  * @argv: Array of command line arguments
@@ -58,7 +36,7 @@ static void run_line(char *buffer, shell_t *shell)
  */
 int main(int argc, char **argv)
 {
-	shell_t shell = {NULL, 0, 0, 0, 0, 0};
+	shell_t shell = {NULL, 0, 0, 0, 0, 0, NULL};
 	char *buffer;
 
 	shell.name = argv[0];
@@ -81,12 +59,14 @@ int main(int argc, char **argv)
 			break;
 		}
 
+		shell.line++;
 		run_line(buffer, &shell);
 		free(buffer);
 	}
 
 	if (shell.fd != STDIN_FILENO)
 		close(shell.fd);
+	free_aliases(shell.aliases);
 	free_environment();
 	return (shell.status);
 }
