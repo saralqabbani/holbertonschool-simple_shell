@@ -32,6 +32,22 @@ gcc -Wall -Werror -Wextra -pedantic -std=gnu89 *.c -o hsh
 echo "/bin/ls" | ./hsh
 ```
 
+## File Mode
+
+```bash
+./hsh commands.txt
+```
+
+## Built-in Commands
+
+- `exit [STATUS]`: exit the shell
+- `env`: print the environment
+- `setenv VARIABLE VALUE`: add or change an environment variable
+- `unsetenv VARIABLE`: remove an environment variable
+- `cd [DIRECTORY]`: change directory, `cd -` goes back
+
+Everything after a word starting with `#` is a comment.
+
 ## Project Goals
 
 - Read and interpret user commands.

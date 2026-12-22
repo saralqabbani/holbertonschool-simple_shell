@@ -1,24 +1,6 @@
 #include "shell.h"
 
 /**
- * get_path - Get the value of the PATH variable
- *
- * Return: Value of PATH or NULL if it is not set
- */
-static char *get_path(void)
-{
-	size_t i;
-
-	for (i = 0; environ != NULL && environ[i] != NULL; i++)
-	{
-		if (strncmp(environ[i], "PATH=", 5) == 0)
-			return (environ[i] + 5);
-	}
-
-	return (NULL);
-}
-
-/**
  * find_command - Find the file to execute for a command
  * @command: Command typed by the user
  *
@@ -38,7 +20,7 @@ char *find_command(char *command)
 		return (file == NULL ? NULL : strcpy(file, command));
 	}
 
-	path = get_path();
+	path = get_variable("PATH");
 	while (path != NULL)
 	{
 		length = strcspn(path, ":");

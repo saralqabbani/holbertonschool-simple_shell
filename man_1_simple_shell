@@ -3,6 +3,7 @@
 hsh \- simple UNIX command-line interpreter
 .SH SYNOPSIS
 .B ./hsh
+[\fIfile\fR]
 .SH DESCRIPTION
 .B hsh
 is a simple shell written in C as part of the Holberton
@@ -22,6 +23,28 @@ Commands can be passed through standard input:
 .nf
 echo "/bin/ls" | ./hsh
 .fi
+.SH FILE MODE
+When a file is given, the shell runs the commands it contains, one per
+line, without printing a prompt.
+.SH BUILT-IN COMMANDS
+.TP
+.B exit \fR[\fIstatus\fR]
+Exit the shell.
+.TP
+.B env
+Print the environment.
+.TP
+.B setenv \fIvariable value\fR
+Add or change an environment variable.
+.TP
+.B unsetenv \fIvariable\fR
+Remove an environment variable.
+.TP
+.B cd \fR[\fIdirectory\fR]
+Change the current directory. Without argument, go to HOME.
+With \-, go back to the previous directory.
+.SH COMMENTS
+A word starting with # begins a comment that ends with the line.
 .SH ENVIRONMENT
 .TP
 .B PATH
@@ -34,6 +57,6 @@ of command execution.
 .BR execve (2),
 .BR fork (2),
 .BR wait (2),
-.BR getline (3)
+.BR read (2)
 .SH AUTHORS
 See the AUTHORS file for the list of contributors.

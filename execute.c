@@ -3,24 +3,22 @@
 /**
  * execution_error - Report an execution error
  * @command: Command that failed
- * @name: Name of the shell
- * @line: Current input line number
+ * @shell: State of the shell
  * @error: Error number
  *
  * Return: Exit status matching the error
  */
-static int execution_error(char *command, char *name,
-	unsigned long line, int error)
+static int execution_error(char *command, shell_t *shell, int error)
 {
 	if (error == ENOENT || error == ENOTDIR)
 	{
 		fprintf(stderr, "%s: %lu: %s: not found\n",
-			name, line, command);
+			shell->name, shell->line, command);
 		return (127);
 	}
 
 	fprintf(stderr, "%s: %lu: %s: %s\n",
-		name, line, command, strerror(error));
+		shell->name, shell->line, command, strerror(error));
 	return (126);
 }
 
@@ -51,28 +49,28 @@ static int wait_child(pid_t pid)
 /**
  * execute_command - Run a built-in or a program
  * @args: Command and its arguments
- * @name: Name of the shell
- * @line: Current input line number
+ * @shell: State of the shell
  *
  * Return: Exit status of the command
  */
-int execute_command(char **args, char *name, unsigned long line)
+int execute_command(char **args, shell_t *shell)
 {
 	pid_t pid;
 	char *file;
 	int status;
 
-	if (strcmp(args[0], "env") == 0 && args[1] == NULL)
-		return (print_env());
+	status = run_builtin(args, shell);
+	if (status != -1)
+		return (status);
 
 	file = find_command(args[0]);
 	if (file == NULL)
-		return (execution_error(args[0], name, line, ENOENT));
+		return (execution_error(args[0], shell, ENOENT));
 
 	pid = fork();
 	if (pid == -1)
 	{
-		perror(name);
+		perror(shell->name);
 		free(file);
 		return (1);
 	}
@@ -80,7 +78,7 @@ int execute_command(char **args, char *name, unsigned long line)
 	if (pid == 0)
 	{
 		execve(file, args, environ);
-		status = execution_error(args[0], name, line, errno);
+		status = execution_error(args[0], shell, errno);
 		free(file);
 		_exit(status);
 	}
