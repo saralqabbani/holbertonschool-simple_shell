@@ -127,3 +127,31 @@ void free_aliases(alias_t *alias)
 		alias = next;
 	}
 }
+
+/**
+ * run_alias - Run a command whose name is an alias
+ * @alias: Alias to replace with its value
+ * @rest: Text that follows the name of the command
+ * @shell: State of the shell
+ */
+void run_alias(alias_t *alias, char *rest, shell_t *shell)
+{
+	size_t length = string_length(alias->value);
+	size_t size = string_length(rest) + 1;
+	char *text = malloc(length + size);
+
+	if (text == NULL)
+	{
+		shell->status = 1;
+		return;
+	}
+
+	copy_characters(text, alias->value, length);
+	copy_characters(text + length, rest, size);
+
+	/* An alias is not replaced again inside its own value */
+	alias->active = 1;
+	run_line(text, shell);
+	alias->active = 0;
+	free(text);
+}

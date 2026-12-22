@@ -90,6 +90,7 @@ int change_directory(char **args, shell_t *shell);
 alias_t *find_alias(alias_t *alias, char *name, size_t size);
 int alias_command(char **args, shell_t *shell);
 void free_aliases(alias_t *alias);
+void run_alias(alias_t *alias, char *rest, shell_t *shell);
 
 /* strings.c */
 size_t string_length(char *string);

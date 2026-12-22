@@ -37,7 +37,8 @@ static char *find_operator(char *text)
  * find_error - Look for an operator without a command
  * @text: Text to check
  *
- * Return: Unexpected symbol, as sh prints it, or NULL if the text is valid
+ * Return: Unexpected operator, end of the text if a command is missing
+ * there, or NULL if the text is valid
  */
 static char *find_error(char *text)
 {
@@ -51,13 +52,9 @@ static char *find_error(char *text)
 			text++;
 
 		if (*end == '\0')
-			return (needed && text == end ? "end of file" : NULL);
-		if (*end == ';' && end[1] == ';')
-			return ("\";;\"");
-		if (text == end && *end == ';')
-			return ("\";\"");
-		if (text == end)
-			return (*end == '&' ? "\"&&\"" : "\"||\"");
+			return (needed && text == end ? end : NULL);
+		if (text == end || (*end == ';' && end[1] == ';'))
+			return (end);
 
 		needed = *end != ';';
 		text = end + (needed ? 2 : 1);
@@ -65,31 +62,18 @@ static char *find_error(char *text)
 }
 
 /**
- * run_alias - Run a command whose name is an alias
- * @alias: Alias to replace with its value
- * @rest: Text that follows the name of the command
+ * print_error - Print a syntax error
+ * @error: Unexpected operator or end of the text
  * @shell: State of the shell
  */
-static void run_alias(alias_t *alias, char *rest, shell_t *shell)
+static void print_error(char *error, shell_t *shell)
 {
-	size_t length = string_length(alias->value);
-	size_t size = string_length(rest) + 1;
-	char *text = malloc(length + size);
-
-	if (text == NULL)
-	{
-		shell->status = 1;
-		return;
-	}
-
-	copy_characters(text, alias->value, length);
-	copy_characters(text + length, rest, size);
-
-	/* An alias is not replaced again inside its own value */
-	alias->active = 1;
-	run_line(text, shell);
-	alias->active = 0;
-	free(text);
+	fprintf(stderr, "%s: %lu: Syntax error: ", shell->name, shell->line);
+	if (*error == '\0')
+		fprintf(stderr, "end of file unexpected\n");
+	else
+		fprintf(stderr, "\"%.*s\" unexpected\n",
+			error[1] == *error ? 2 : 1, error);
 }
 
 /**
@@ -141,8 +125,7 @@ void run_line(char *text, shell_t *shell)
 
 	if (error != NULL)
 	{
-		fprintf(stderr, "%s: %lu: Syntax error: %s unexpected\n",
-			shell->name, shell->line, error);
+		print_error(error, shell);
 		shell->status = 2;
 		shell->done = !shell->interactive;
 		return;
