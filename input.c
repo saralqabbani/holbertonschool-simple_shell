@@ -16,8 +16,8 @@ static char *append(char *line, size_t *length, char *text, size_t size)
 	if (new != NULL)
 	{
 		if (line != NULL)
-			memcpy(new, line, *length);
-		memcpy(new + *length, text, size);
+			copy_characters(new, line, *length);
+		copy_characters(new + *length, text, size);
 		*length += size;
 		new[*length] = '\0';
 	}
@@ -36,8 +36,8 @@ char *read_line(int fd)
 {
 	static char buffer[READ_SIZE];
 	static size_t start, end;
-	char *line = NULL, *newline;
-	size_t length = 0, size;
+	char *line = NULL;
+	size_t length = 0, stop;
 	ssize_t count;
 
 	while (1)
@@ -51,15 +51,17 @@ char *read_line(int fd)
 			end = count;
 		}
 
-		newline = memchr(buffer + start, '\n', end - start);
-		size = end - start;
-		if (newline != NULL)
-			size = newline - (buffer + start);
-		line = append(line, &length, buffer + start, size);
-		start += size;
-		if (newline != NULL)
+		stop = start;
+		while (stop < end && buffer[stop] != '\n')
+			stop++;
+		line = append(line, &length, buffer + start, stop - start);
+		start = stop;
+		if (stop < end)
+		{
 			start++;
-		if (line == NULL || newline != NULL)
 			return (line);
+		}
+		if (line == NULL)
+			return (NULL);
 	}
 }

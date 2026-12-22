@@ -13,7 +13,7 @@
 int change_directory(char **args, shell_t *shell)
 {
 	char old[PATH_SIZE], new[PATH_SIZE], *target = args[1];
-	int back = target != NULL && strcmp(target, "-") == 0;
+	int back = target != NULL && strings_equal(target, "-");
 	int known = getcwd(old, PATH_SIZE) != NULL;
 
 	if (target == NULL)

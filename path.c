@@ -12,19 +12,20 @@ char *find_command(char *command)
 	char *path, *file;
 	size_t length;
 
-	if (strchr(command, '/') != NULL)
+	if (contains(command, '/'))
 	{
 		if (stat(command, &info) == -1)
 			return (NULL);
-		file = malloc(strlen(command) + 1);
-		return (file == NULL ? NULL : strcpy(file, command));
+		return (duplicate_string(command));
 	}
 
 	path = get_variable("PATH");
 	while (path != NULL)
 	{
-		length = strcspn(path, ":");
-		file = malloc(length + strlen(command) + 3);
+		length = 0;
+		while (path[length] != '\0' && path[length] != ':')
+			length++;
+		file = malloc(length + string_length(command) + 3);
 		if (file == NULL)
 			return (NULL);
 

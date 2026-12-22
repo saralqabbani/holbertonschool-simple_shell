@@ -64,7 +64,7 @@ static int set_env(char **args, shell_t *shell)
 
 	if (args[1] == NULL || args[2] == NULL || args[3] != NULL)
 		error = "Usage: setenv VARIABLE VALUE";
-	else if (strchr(args[1], '=') != NULL)
+	else if (contains(args[1], '='))
 		error = "Invalid variable name";
 	else if (set_variable(args[1], args[2]) == -1)
 		error = "Out of memory";
@@ -90,7 +90,7 @@ static int unset_env(char **args, shell_t *shell)
 
 	if (args[1] == NULL || args[2] != NULL)
 		error = "Usage: unsetenv VARIABLE";
-	else if (strchr(args[1], '=') != NULL)
+	else if (contains(args[1], '='))
 		error = "Invalid variable name";
 
 	if (error == NULL)
@@ -113,15 +113,15 @@ static int unset_env(char **args, shell_t *shell)
  */
 int run_builtin(char **args, shell_t *shell)
 {
-	if (strcmp(args[0], "exit") == 0)
+	if (strings_equal(args[0], "exit"))
 		return (exit_shell(args, shell));
-	if (strcmp(args[0], "env") == 0 && args[1] == NULL)
+	if (strings_equal(args[0], "env") && args[1] == NULL)
 		return (print_env());
-	if (strcmp(args[0], "setenv") == 0)
+	if (strings_equal(args[0], "setenv"))
 		return (set_env(args, shell));
-	if (strcmp(args[0], "unsetenv") == 0)
+	if (strings_equal(args[0], "unsetenv"))
 		return (unset_env(args, shell));
-	if (strcmp(args[0], "cd") == 0)
+	if (strings_equal(args[0], "cd"))
 		return (change_directory(args, shell));
 
 	return (-1);

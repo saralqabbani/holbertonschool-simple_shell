@@ -13,23 +13,24 @@ char **parse_command(char *buffer)
 	char **args;
 	size_t i = 0;
 
-	args = malloc((strlen(buffer) + 1) * sizeof(char *));
+	args = malloc((string_length(buffer) + 1) * sizeof(char *));
 	if (args == NULL)
 		return (NULL);
 
-	buffer += strspn(buffer, " \t\r\n");
-	while (*buffer != '\0' && *buffer != '#')
+	while (1)
 	{
-		args[i] = buffer;
-		i++;
-
-		buffer += strcspn(buffer, " \t\r\n");
-		if (*buffer != '\0')
+		while (contains(BLANKS, *buffer))
 		{
 			*buffer = '\0';
 			buffer++;
 		}
-		buffer += strspn(buffer, " \t\r\n");
+		if (*buffer == '\0' || *buffer == '#')
+			break;
+
+		args[i] = buffer;
+		i++;
+		while (*buffer != '\0' && !contains(BLANKS, *buffer))
+			buffer++;
 	}
 
 	args[i] = NULL;

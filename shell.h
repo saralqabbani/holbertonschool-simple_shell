@@ -11,6 +11,7 @@
 #include <sys/wait.h>
 #include <errno.h>
 
+#define BLANKS " \t\r\n"
 #define READ_SIZE 1024
 #define PATH_SIZE 4096
 #define EXIT_LIMIT 2147483647UL
@@ -46,7 +47,14 @@ char *find_command(char *command);
 int run_builtin(char **args, shell_t *shell);
 int change_directory(char **args, shell_t *shell);
 
-/* environment.c */
+/* strings.c */
+size_t string_length(char *string);
+int strings_equal(char *first, char *second);
+int contains(char *string, char character);
+void copy_characters(char *destination, char *source, size_t size);
+char *duplicate_string(char *string);
+
+/* environment.c and variables.c */
 int copy_environment(void);
 void free_environment(void);
 char *get_variable(char *name);
